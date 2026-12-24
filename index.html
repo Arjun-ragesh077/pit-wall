@@ -4,9 +4,40 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pit Wall</title>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>Pit Wall</h1>
-  <p>F1 standings, teams and races.</p>
+  <main>
+    <header>
+      <h1>Pit Wall</h1>
+      <p class="mute">F1 standings, teams and races.</p>
+    </header>
+
+    <nav>
+      <button aria-pressed="true">Drivers</button>
+      <button aria-pressed="false">Constructors</button>
+      <button aria-pressed="false">Teams</button>
+    </nav>
+
+    <section>
+      <h2>Driver leaderboard</h2>
+      <div class="row" style="--c:#dc0000">
+        <span class="big">1</span><i></i><span class="photo"></span>
+        <div>Driver One<br><span class="mute">Team A</span></div>
+        <span class="big">100</span>
+      </div>
+      <div class="row" style="--c:#ff8000">
+        <span class="big">2</span><i></i><span class="photo"></span>
+        <div>Driver Two<br><span class="mute">Team B</span></div>
+        <span class="big">80</span>
+      </div>
+      <div class="row" style="--c:#3671c6">
+        <span class="big">3</span><i></i><span class="photo"></span>
+        <div>Driver Three<br><span class="mute">Team C</span></div>
+        <span class="big">60</span>
+      </div>
+    </section>
+  </main>
 </body>
 </html>

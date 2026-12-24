@@ -1,0 +1,82 @@
+:root {
+  --bg: #eef1f4;
+  --card: #fff;
+  --ink: #14202e;
+  --mute: #5b6878;
+  --line: #d5dce4;
+  --hot: #c8102e;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101a26;
+    --card: #182536;
+    --ink: #eaf0f6;
+    --mute: #9aaabc;
+    --line: #2a3a4f;
+    --hot: #ff4d5e;
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font: 16px/1.5 Barlow, sans-serif;
+  background:
+    repeating-linear-gradient(45deg, #8881 0 3px, transparent 3px 6px),
+    repeating-linear-gradient(-45deg, #8881 0 3px, transparent 3px 6px),
+    var(--bg);
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 55%, #c8102e2e 55% 63%, transparent 63% 65%, #c8102e1c 65% 68%, transparent 68%);
+  background-size: 200% 100%;
+  animation: sweep 14s ease-in-out infinite alternate;
+}
+@keyframes sweep { to { background-position: 100% 0; } }
+@media (prefers-reduced-motion: reduce) { body::before { animation: none; } }
+
+main { max-width: 980px; margin: auto; padding: 20px; }
+
+header {
+  border-top: 10px solid;
+  border-image: repeating-linear-gradient(90deg, #c8102e 0 28px, #fff 28px 56px) 10;
+  padding-top: 14px;
+}
+
+h1, h2, .big { font-family: "Barlow Condensed", sans-serif; line-height: 1.1; margin: 0; }
+h1 { font-size: 2.8rem; }
+h2 { font-size: 1.8rem; margin: 36px 0 12px; }
+.mute { color: var(--mute); }
+
+nav { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+button {
+  font: 600 1rem Barlow, sans-serif;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+}
+button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+
+.row {
+  display: grid;
+  grid-template-columns: 36px 6px 48px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  background: var(--card);
+  padding: 8px 12px;
+  margin-bottom: 3px;
+}
+.row i { align-self: stretch; background: var(--c); }
+.big { font-size: 1.5rem; }
+.photo { width: 48px; height: 48px; background: var(--line); border-radius: 4px; }
