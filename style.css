@@ -80,3 +80,7 @@ button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 .row i { align-self: stretch; background: var(--c); }
 .big { font-size: 1.5rem; }
 .photo { width: 48px; height: 48px; background: var(--line); border-radius: 4px; }
+.photo {
+  background-size: cover;
+  background-position: center top;
+}

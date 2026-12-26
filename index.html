@@ -15,12 +15,12 @@
     </header>
 
     <nav>
-      <button aria-pressed="true">Drivers</button>
-      <button aria-pressed="false">Constructors</button>
-      <button aria-pressed="false">Teams</button>
+           <button data-view="drivers" aria-pressed="true">Drivers</button>
+      <button data-view="constructors" aria-pressed="false">Constructors</button>
+      <button data-view="teams" aria-pressed="false">Teams</button>
     </nav>
     <section>
-      <h2>Driver leaderboard</h2>
+      <h2 id="title">Driver leaderboard</h2>
       <p id="status" class="mute">Loading…</p>
       <div id="list"></div>
     </section>
