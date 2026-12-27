@@ -92,27 +92,80 @@ function teamsHtml() {
   }
   return html;
 }
-const photoCache = {};
+const wikiCache = {};
 
-async function loadPhotos() {
-  const boxes = document.querySelectorAll('[data-wiki]');
-  boxes.forEach(async (box) => {
-    const title = box.dataset.wiki;
-    if (!title) return;
+async function getWiki(title) {
+  if (!wikiCache[title]) {
+    const response = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + title);
+    wikiCache[title] = response.ok ? await response.json() : {};
+  }
+  return wikiCache[title];
+}
+
+// Fills in photos and team descriptions from Wikipedia
+function loadWikipedia() {
+  document.querySelectorAll('[data-wiki]').forEach(async (box) => {
+    if (!box.dataset.wiki) return;
     try {
-      if (!photoCache[title]) {
-        const response = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + title);
-        if (!response.ok) return;
-        const info = await response.json();
-        photoCache[title] = info.thumbnail ? info.thumbnail.source : '';
-      }
-      if (photoCache[title]) {
-        box.style.backgroundImage = 'url("' + photoCache[title] + '")';
+      const info = await getWiki(box.dataset.wiki);
+      if (info.thumbnail) {
+        box.style.backgroundImage = 'url("' + info.thumbnail.source + '")';
       }
     } catch (error) {
       console.error(error);
     }
   });
+
+  document.querySelectorAll('[data-about]').forEach(async (box) => {
+    if (!box.dataset.about) return;
+    try {
+      const info = await getWiki(box.dataset.about);
+      box.textContent = info.extract || '';
+    } catch (error) {
+      console.error(error);
+    }
+  });
+}
+
+function teamCardsHtml() {
+  let html = '<div class="grid">';
+
+  for (const item of standings.teams) {
+    const team = item.Constructor;
+    const color = COLORS[team.constructorId] || '#888';
+    const teamWiki = team.url.split('/wiki/')[1] || '';
+
+    // Find the drivers who drive for this team
+    let people = '';
+    for (const d of standings.drivers) {
+      const lastTeam = d.Constructors[d.Constructors.length - 1];
+      if (lastTeam.constructorId !== team.constructorId) continue;
+
+      const name = d.Driver.givenName + ' ' + d.Driver.familyName;
+      const wikiName = d.Driver.url.split('/wiki/')[1] || '';
+
+      people += `
+        <div class="drv">
+          <span class="photo" data-wiki="${safe(wikiName)}"></span>
+          <div>
+            <b>${safe(name)}</b><br>
+            Car ${safe(d.Driver.permanentNumber || '-')}, ${safe(d.Driver.nationality)}<br>
+            Born ${safe(d.Driver.dateOfBirth)}<br>
+            P${safe(d.position)}, ${safe(d.points)} points, ${safe(d.wins)} wins
+          </div>
+        </div>`;
+    }
+
+    html += `
+      <article class="team" style="--c:${color}">
+        <h3>${safe(team.name)}</h3>
+        <p class="mute">${safe(team.nationality)}. P${safe(item.position)}, ${safe(item.points)} points, ${safe(item.wins)} wins</p>
+        <p class="about" data-about="${safe(teamWiki)}"></p>
+        ${people}
+      </article>`;
+  }
+
+  return html + '</div>';
 }
 
 function render() {
@@ -122,14 +175,15 @@ function render() {
   if (currentView === 'drivers') {
     title.textContent = 'Driver leaderboard';
     list.innerHTML = driversHtml();
-    loadPhotos();
   } else if (currentView === 'constructors') {
     title.textContent = 'Constructor leaderboard';
     list.innerHTML = teamsHtml();
   } else {
-    title.textContent = 'Teams';
-    list.innerHTML = '<p class="mute">Team details are coming soon.</p>';
+    title.textContent = 'Teams and drivers';
+    list.innerHTML = teamCardsHtml();
   }
+
+  loadWikipedia();
 }
 
 // Make the three buttons work
