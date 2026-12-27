@@ -117,3 +117,17 @@ button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
   height: 120px;
   flex-shrink: 0;
 }
+.scroll {
+  overflow-x: auto;
+  background: var(--card);
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  white-space: nowrap;
+}
+th, td {
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}

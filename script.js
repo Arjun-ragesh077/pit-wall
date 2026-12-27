@@ -31,7 +31,7 @@ async function getJson(path) {
 }
 
 // This object holds the data once it has loaded
-const standings = { drivers: [], teams: [], season: '', round: '' };
+const standings = { drivers: [], teams: [], season: '', round: '', race: null };
 let currentView = 'drivers';
 
 async function loadData() {
@@ -47,12 +47,14 @@ async function loadData() {
     table = data.MRData.StandingsTable;
   }
 
-  const teamData = await getJson(year + '/constructorstandings.json');
+  const teamData = await getJson(year + '/constructorstandings.json'); 
+  const raceData = await getJson(year + '/last/results.json');
 
   standings.season = table.StandingsLists[0].season;
   standings.round = table.StandingsLists[0].round;
   standings.drivers = table.StandingsLists[0].DriverStandings;
   standings.teams = teamData.MRData.StandingsTable.StandingsLists[0].ConstructorStandings;
+  standings.race = raceData.MRData.RaceTable.Races[0];
 }
 
 function driversHtml() {
@@ -168,6 +170,53 @@ function teamCardsHtml() {
   return html + '</div>';
 }
 
+function raceHtml() {
+  const race = standings.race;
+  if (!race) {
+    return '<p class="mute">No race results yet.</p>';
+  }
+
+  const circuit = race.Circuit;
+  let html = `
+    <p>
+      Round ${safe(race.round)}, ${safe(race.date)}<br>
+      ${safe(circuit.circuitName)}, ${safe(circuit.Location.locality)}, ${safe(circuit.Location.country)}
+    </p>`;
+
+  // Find the driver with the fastest lap (rank 1)
+  for (const r of race.Results) {
+    if (r.FastestLap && r.FastestLap.rank === '1') {
+      html += `<p><b>Fastest lap:</b> ${safe(r.Driver.familyName)}, ${safe(r.FastestLap.Time.time)} on lap ${safe(r.FastestLap.lap)}</p>`;
+    }
+  }
+
+  html += `
+    <div class="scroll">
+      <table>
+        <tr>
+          <th>Pos</th><th>Driver</th><th>Team</th><th>Grid</th><th>Laps</th><th>Time or status</th><th>Points</th>
+        </tr>`;
+
+  for (const r of race.Results) {
+    const name = r.Driver.givenName + ' ' + r.Driver.familyName;
+    const result = r.Time ? r.Time.time : r.status;
+    const grid = r.grid === '0' ? 'Pit lane' : r.grid;
+
+    html += `
+        <tr>
+          <td>${safe(r.positionText)}</td>
+          <td>${safe(name)}</td>
+          <td>${safe(r.Constructor.name)}</td>
+          <td>${safe(grid)}</td>
+          <td>${safe(r.laps)}</td>
+          <td>${safe(result)}</td>
+          <td>${safe(r.points)}</td>
+        </tr>`;
+  }
+
+  return html + '</table></div>';
+}
+
 function render() {
   const title = document.getElementById('title');
   const list = document.getElementById('list');
@@ -178,6 +227,9 @@ function render() {
   } else if (currentView === 'constructors') {
     title.textContent = 'Constructor leaderboard';
     list.innerHTML = teamsHtml();
+  } else if (currentView === 'race') {
+    title.textContent = standings.race ? standings.race.raceName : 'Latest race';
+    list.innerHTML = raceHtml();
   } else {
     title.textContent = 'Teams and drivers';
     list.innerHTML = teamCardsHtml();
